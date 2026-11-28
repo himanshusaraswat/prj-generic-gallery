@@ -58,9 +58,9 @@ This guide defines the non-negotiable coding, design, and testing standards for 
 ### 5. App Check Interceptor Security (Strict CDN Isolation)
 
 - `X-Firebase-AppCheck` tokens represent elevated security credentials.
-- **Rule**: Tokens must **ONLY** be attached to our first-party Fastify microservice API.
-- **Prohibition**: Never attach `X-Firebase-AppCheck` to external CDNs or third-party origins (Unsplash, Picsum, Google Fonts, Firebase Storage CDN).
-- Inspect [`appCheckInterceptor`](./src/app/core/interceptors/app-check.interceptor.ts) and verify `isTargetApiUrl(req.url)` safeguards are preserved.
+- `appCheckInterceptor` and `correlationInterceptor` must **ONLY** attach headers to first-party API requests via `isFirstPartyApiUrl()` (`src/app/core/utils/api-url.util.ts`).
+- **Prohibition**: Never attach `X-Firebase-AppCheck` or `X-Request-Id` to external CDNs or third-party origins (Unsplash, Picsum, ESPN CDN, jsDelivr, Google Fonts).
+- Performance & telemetry rely on native `@angular/fire/performance` (`providePerformance`) and `GlobalErrorHandler` cleanly without heavy custom telemetry SDKs.
 
 ### 6. Vitest Testing & Non-DOM Mocking Standards
 
@@ -132,7 +132,7 @@ Before pushing any commit, run:
 # 1. Typecheck
 npm run typecheck
 
-# 2. Unit Tests (All 47 tests must pass)
+# 2. Unit Tests (All 54 tests must pass)
 npm run test:unit
 ```
 

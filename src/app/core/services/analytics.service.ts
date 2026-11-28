@@ -72,4 +72,25 @@ export class AnalyticsService {
     if (!this.shouldLog()) return;
     logEvent(this.analytics!, 'logout');
   }
+
+  logCircuitBreakerTripped(category: AnalyticsCategory, retryAttempts: number): void {
+    if (!this.shouldLog()) return;
+    logEvent(this.analytics!, 'circuit_breaker_tripped', {
+      category,
+      retry_attempts: retryAttempts
+    });
+  }
+
+  logCircuitBreakerRecovered(category: AnalyticsCategory): void {
+    if (!this.shouldLog()) return;
+    logEvent(this.analytics!, 'circuit_breaker_recovered', { category });
+  }
+
+  logClientError(errorMessage: string, context: string): void {
+    if (!this.shouldLog()) return;
+    logEvent(this.analytics!, 'exception', {
+      description: `${context}: ${errorMessage}`.slice(0, 150),
+      fatal: false
+    });
+  }
 }

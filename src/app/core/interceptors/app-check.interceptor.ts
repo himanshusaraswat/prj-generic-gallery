@@ -3,23 +3,12 @@ import { inject } from '@angular/core';
 import { AppCheck, getToken } from '@angular/fire/app-check';
 import { from } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
-import { environment } from '../../../environments/environment';
+import { isFirstPartyApiUrl } from '../utils/api-url.util';
 
 export const appCheckInterceptor: HttpInterceptorFn = (req, next) => {
   const appCheck = inject(AppCheck, { optional: true });
 
-  // Only attach to backend API requests; never leak tokens to external CDNs
-  const isBackendApi =
-    req.url.startsWith('/api/') ||
-    req.url.startsWith(environment.API_URL) ||
-    req.url.includes('/gallery/');
-
-  const isExternalCdn =
-    req.url.includes('espncdn.com') ||
-    req.url.includes('jsdelivr.net') ||
-    req.url.includes('googleapis.com');
-
-  if (!appCheck || !isBackendApi || isExternalCdn) {
+  if (!appCheck || !isFirstPartyApiUrl(req.url)) {
     return next(req);
   }
 

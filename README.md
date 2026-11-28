@@ -2,7 +2,7 @@
 
 [![Angular 22 Zoneless](https://img.shields.io/badge/Angular-22.2.5_Zoneless-DD0031?logo=angular&logoColor=white)](https://angular.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vitest](<https://img.shields.io/badge/Vitest-5.1_Unit_Tests_(47_Passed)-6E9F18?logo=vitest&logoColor=white>)](https://vitest.dev/)
+[![Vitest](<https://img.shields.io/badge/Vitest-5.1_Unit_Tests_(54_Passed)-6E9F18?logo=vitest&logoColor=white>)](https://vitest.dev/)
 [![Firebase App Check](https://img.shields.io/badge/Firebase_App_Check-reCAPTCHA_Enterprise-0288D1?logo=firebase&logoColor=white)](https://firebase.google.com/docs/app-check)
 [![Google Analytics](https://img.shields.io/badge/Google_Analytics-GA4_Telemetry-E37400?logo=googleanalytics&logoColor=white)](https://firebase.google.com/docs/analytics)
 [![Playwright](https://img.shields.io/badge/Playwright-1.65_Visual_Regression-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev/)
@@ -214,14 +214,14 @@ Secure authentication supporting Google Sign-in and instant Demo Guest Mode.
 Tier 1: Unit & Signals Suite                               Tier 2: Visual Regression Suite
 • Vitest 5.1 + JSDOM 31                                    • Playwright 1.65 (Headless Chromium)
 • provideZonelessChangeDetection()                         • Desktop Chrome (1280x800)
-• 47 tests across 9 suites in <1.2s                        • Mobile Chrome (390x844)
+• 54 tests across 11 suites in <1.4s                       • Mobile Chrome (390x844)
 • Tests services, signals, effects, App Check & circuit breaker • 16 platform-independent pixel baselines
 ```
 
 ### Running Tests Locally
 
 ```bash
-# Tier 1: Fast Zoneless Unit Tests (Vitest - 47 tests in <1.2s)
+# Tier 1: Fast Zoneless Unit Tests (Vitest - 54 tests in <1.4s)
 npm run test:unit
 
 # Tier 1: Watch mode
@@ -249,7 +249,7 @@ Whenever `git commit` is executed, Husky runs a three-tier local validation:
 
 1. **`lint-staged`**: Enforces ESLint (`0 errors, 0 warnings`) and Prettier code formatting on staged files.
 2. **`npm run typecheck`**: Runs `tsc --project tsconfig.app.json --noEmit` to verify type safety across the entire application.
-3. **`npm run test:unit`**: Executes the complete Vitest zoneless suite (47 tests across 9 test suites in ~1.1s).
+3. **`npm run test:unit`**: Executes the complete Vitest zoneless suite (54 tests across 11 test suites in ~1.4s).
 
 If any linter issue, type discrepancy, or unit test fails, the commit is blocked locally with an actionable error.
 

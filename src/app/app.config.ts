@@ -1,5 +1,5 @@
-import { ApplicationConfig } from '@angular/core';
-import { provideAnimations } from '@angular/platform-browser/animations';
+import { ApplicationConfig, ErrorHandler } from '@angular/core';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
 import { getAuth, provideAuth } from '@angular/fire/auth';
@@ -9,6 +9,7 @@ import {
   ScreenTrackingService,
   UserTrackingService
 } from '@angular/fire/analytics';
+import { providePerformance, getPerformance } from '@angular/fire/performance';
 import {
   provideAppCheck,
   initializeAppCheck,
@@ -20,16 +21,23 @@ import { environment } from '../environments/environment';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { appCheckInterceptor } from './core/interceptors/app-check.interceptor';
+import { correlationInterceptor } from './core/interceptors/correlation.interceptor';
+import { GlobalErrorHandler } from './core/services/global-error-handler';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
-    provideHttpClient(withXhr(), withInterceptors([appCheckInterceptor])),
-    provideAnimations(),
+    provideHttpClient(withXhr(), withInterceptors([correlationInterceptor, appCheckInterceptor])),
+    provideAnimationsAsync(),
     provideFirebaseApp(() => initializeApp(environment.firebaseConfig)),
     provideAuth(() => getAuth()),
     ...(environment.production && environment.analytics?.enabled
-      ? [provideAnalytics(() => getAnalytics()), ScreenTrackingService, UserTrackingService]
+      ? [
+          provideAnalytics(() => getAnalytics()),
+          providePerformance(() => getPerformance()),
+          ScreenTrackingService,
+          UserTrackingService
+        ]
       : []),
     ...(environment.appCheck?.enabled
       ? [
@@ -54,6 +62,7 @@ export const appConfig: ApplicationConfig = {
           })
         ]
       : []),
+    { provide: ErrorHandler, useClass: GlobalErrorHandler },
     { provide: MAT_SNACK_BAR_DEFAULT_OPTIONS, useValue: { duration: 2500 } }
   ]
 };

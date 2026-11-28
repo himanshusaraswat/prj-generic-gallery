@@ -1,10 +1,12 @@
-name: Deploy to Firebase Hosting on Merge to Develop
+name: Deploy to Firebase Hosting
 
 on:
   workflow_dispatch:
   push:
     branches:
       - develop
+    tags:
+      - 'v*'
     paths:
       - 'src/**'
       - 'scripts/**'
@@ -118,4 +120,6 @@ jobs:
         name: Deploy to Firebase Hosting
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ steps.auth.outputs.credentials_file_path }}
-        run: npx firebase-tools@15.34.0 deploy --only hosting --project ${{ secrets.GCP_PROJECT_ID }}
+        run: |
+          RELEASE_LABEL="${GITHUB_REF_NAME:-$GITHUB_SHA}"
+          npx firebase-tools@15.34.0 deploy --only hosting --project ${{ secrets.GCP_PROJECT_ID }} --message "Release: ${RELEASE_LABEL}"

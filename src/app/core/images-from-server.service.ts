@@ -11,6 +11,7 @@ import {
 import { APP_MODES, ACTION, INIT_GALLERY_STATE } from '../shared/constants';
 import { environment } from '../../environments/environment';
 import { LoaderService } from './loader.service';
+import { AnalyticsService } from './services/analytics.service';
 
 export type CircuitState = 'CLOSED' | 'OPEN' | 'HALF_OPEN';
 
@@ -20,6 +21,7 @@ export type CircuitState = 'CLOSED' | 'OPEN' | 'HALF_OPEN';
 export class ImagesFromServerService {
   private http = inject(HttpClient);
   private loader = inject(LoaderService);
+  private analytics = inject(AnalyticsService, { optional: true });
 
   // Category state (Signals)
   private selectedCategory = signal<GalleryCategory>('marvel');
@@ -115,6 +117,7 @@ export class ImagesFromServerService {
         }),
         catchError((err) => {
           console.warn('Gallery API connection failed. Tripping circuit breaker to OPEN:', err);
+          this.analytics?.logCircuitBreakerTripped(this.selectedCategory(), this.retryAttempt());
           this.circuitState.set('OPEN');
           this.retryAttempt.set(0);
           this.loader.setLoaderTo(false);
@@ -123,6 +126,9 @@ export class ImagesFromServerService {
       )
       .subscribe((response: PaginatedGalleryResponse) => {
         if (this.circuitState() !== 'OPEN') {
+          if (this.circuitState() === 'HALF_OPEN') {
+            this.analytics?.logCircuitBreakerRecovered(this.selectedCategory());
+          }
           this.circuitState.set('CLOSED');
           this.retryAttempt.set(0);
 

@@ -48,8 +48,8 @@
       <div class="col-12">
         <mat-slide-toggle
           class="play-btn-txt"
-          [(ngModel)]="enterPlayMode"
-          (ngModelChange)="setAppMode($event)"
+          [checked]="enterPlayMode()"
+          (change)="setAppMode($event.checked)"
           aria-label="Toggle trivia game mode"
         >
           <span class="text-white fw-bold">Enter Play Mode</span>

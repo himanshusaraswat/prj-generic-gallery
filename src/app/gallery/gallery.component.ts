@@ -1,8 +1,7 @@
-import { Component, inject, ChangeDetectionStrategy, OnInit } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, OnInit, signal } from '@angular/core';
 import { AuthService } from '../core/auth.service';
 import { ImagesFromServerService } from '../core/images-from-server.service';
 import { AnalyticsService } from '../core/services/analytics.service';
-import { FormsModule } from '@angular/forms';
 import { GalleryCategory, Modes } from '../shared/interfaces';
 import { ACTION, APP_MODES } from '../shared/constants';
 import { UserMenuComponent } from '../toolbar/user-menu/user-menu.component';
@@ -25,7 +24,6 @@ import { CardItemComponent } from './card-item/card-item.component';
     MatSlideToggle,
     MatButtonModule,
     MatIconModule,
-    FormsModule,
     InfiniteScrollDirective,
     LoaderComponent,
     GameModeComponent,
@@ -39,7 +37,7 @@ export class GalleryComponent implements OnInit {
   private analytics = inject(AnalyticsService);
   loading = this.loaderService.loadingSignal;
 
-  enterPlayMode = false;
+  enterPlayMode = signal<boolean>(false);
   MODE: Modes | string = APP_MODES.gallery;
 
   images = this.imagesFromServer.imagesSignal;
@@ -73,6 +71,7 @@ export class GalleryComponent implements OnInit {
   }
 
   setAppMode(play: boolean) {
+    this.enterPlayMode.set(play);
     this.MODE = play ? APP_MODES.play : APP_MODES.gallery;
     this.imagesFromServer.setGameIsInPlay(play);
     this.imagesFromServer.resetGalleryState();

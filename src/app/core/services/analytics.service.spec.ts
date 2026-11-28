@@ -100,4 +100,27 @@ describe('AnalyticsService', () => {
     service.logLogout();
     expect(mockLogEvent).toHaveBeenCalledWith(mockAnalytics, 'logout');
   });
+
+  it('should log circuit_breaker_tripped event', () => {
+    service.logCircuitBreakerTripped('marvel', 3);
+    expect(mockLogEvent).toHaveBeenCalledWith(mockAnalytics, 'circuit_breaker_tripped', {
+      category: 'marvel',
+      retry_attempts: 3
+    });
+  });
+
+  it('should log circuit_breaker_recovered event', () => {
+    service.logCircuitBreakerRecovered('nfl');
+    expect(mockLogEvent).toHaveBeenCalledWith(mockAnalytics, 'circuit_breaker_recovered', {
+      category: 'nfl'
+    });
+  });
+
+  it('should log client exception event', () => {
+    service.logClientError('Timeout', '/gallery');
+    expect(mockLogEvent).toHaveBeenCalledWith(mockAnalytics, 'exception', {
+      description: '/gallery: Timeout',
+      fatal: false
+    });
+  });
 });
